@@ -71,9 +71,9 @@ class Response implements Stringable
      *
      * Sets the return value, with optional type hinting if provided.
      *
-     * @param string|string[]|int|bool|null $value
+     * @param string|string[]|int|float|bool|null $value
      */
-    public function setReturnValue(string|int|array|bool|null $value, string|null $type = null): void
+    public function setReturnValue(string|int|float|array|bool|null $value, string|null $type = null): void
     {
         $this->return = $value;
         $this->type   = (string) $type;
