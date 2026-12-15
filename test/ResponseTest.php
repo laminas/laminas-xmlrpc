@@ -58,6 +58,18 @@ final class ResponseTest extends TestCase
 
         $this->response->setReturnValue(['one', 'two']);
         $this->assertSame(['one', 'two'], $this->response->getReturnValue());
+
+        $this->response->setReturnValue(100);
+        $this->assertEquals(100, $this->response->getReturnValue());
+
+        $this->response->setReturnValue(100.33);
+        $this->assertEquals(100.33, $this->response->getReturnValue());
+
+        $this->response->setReturnValue(true);
+        $this->assertEquals(true, $this->response->getReturnValue());
+
+        $this->response->setReturnValue(null);
+        $this->assertEquals(null, $this->response->getReturnValue());
     }
 
     /**

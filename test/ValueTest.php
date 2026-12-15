@@ -316,16 +316,33 @@ final class ValueTest extends TestCase
     {
         $val = AbstractValue::getXmlRpcValue(
             '<value><array><data>'
-            . '<value><i4>8</i4></value>'
-            . '<value>a</value>'
-            . '<value>false</value>'
-            . '</data></array></value>',
+                . '<value><i4>8</i4></value>'
+                . '<value>a</value>'
+                . '<value>false</value>'
+                . '</data></array></value>',
             AbstractValue::XML_STRING
         );
         $this->assertXmlRpcType('array', $val);
         $a = $val->getValue();
         $this->assertSame(8, $a[0]);
         $this->assertSame('a', $a[1]);
+        $this->assertSame('false', $a[2]);
+    }
+
+    public function testFactoryAutodetectsStringAndSetsValueInArrayWithEmptyValues(): void
+    {
+        $val = AbstractValue::getXmlRpcValue(
+            '<value><array><data>'
+                . '<value><i4>8</i4></value>'
+                . '<value></value>'
+                . '<value>false</value>'
+                . '</data></array></value>',
+            AbstractValue::XML_STRING
+        );
+        $this->assertXmlRpcType('array', $val);
+        $a = $val->getValue();
+        $this->assertSame(8, $a[0]);
+        $this->assertSame('', $a[1]);
         $this->assertSame('false', $a[2]);
     }
 
@@ -429,7 +446,7 @@ final class ValueTest extends TestCase
         AbstractValue::setGenerator($generator);
         $native = [0, 1];
         $xml    = '<value><array><data><value><int>0</int></value>'
-             . '<value><int>1</int></value></data></array></value>';
+            . '<value><int>1</int></value></data></array></value>';
 
         $val = AbstractValue::getXmlRpcValue(
             $xml,
@@ -507,8 +524,8 @@ final class ValueTest extends TestCase
         AbstractValue::setGenerator($generator);
         $native = ['foo' => 0, 'bar' => 'foo<>bar'];
         $xml    = '<value><struct><member><name>foo</name><value><int>0</int>'
-             . '</value></member><member><name>bar</name><value><string>'
-             . 'foo&lt;&gt;bar</string></value></member></struct></value>';
+            . '</value></member><member><name>bar</name><value><string>'
+            . 'foo&lt;&gt;bar</string></value></member></struct></value>';
 
         $val = AbstractValue::getXmlRpcValue(
             $xml,
@@ -527,8 +544,8 @@ final class ValueTest extends TestCase
         AbstractValue::setGenerator($generator);
         $native = ['foo' => ['bar' => '<br/>']];
         $xml    = '<value><struct><member><name>foo</name><value><struct><member>'
-             . '<name>bar</name><value><string>&lt;br/&gt;</string></value>'
-             . '</member></struct></value></member></struct></value>';
+            . '<name>bar</name><value><string>&lt;br/&gt;</string></value>'
+            . '</member></struct></value></member></struct></value>';
 
         $val = AbstractValue::getXmlRpcValue($xml, AbstractValue::XML_STRING);
 
@@ -547,10 +564,10 @@ final class ValueTest extends TestCase
         AbstractValue::setGenerator($generator);
         $native = ['foo' => 0, 'bar' => 1];
         $xml    = '<value><struct>'
-             . '<member><name>foo</name><value><int>0</int></value></member>'
-             . '<member><name>foo</name><bar/></member>'
-             . '<member><name>bar</name><value><int>1</int></value></member>'
-             . '</struct></value>';
+            . '<member><name>foo</name><value><int>0</int></value></member>'
+            . '<member><name>foo</name><bar/></member>'
+            . '<member><name>bar</name><value><int>1</int></value></member>'
+            . '</struct></value>';
 
         $val = AbstractValue::getXmlRpcValue(
             $xml,
@@ -569,10 +586,10 @@ final class ValueTest extends TestCase
         AbstractValue::setGenerator($generator);
         $native = ['foo' => 0, 'bar' => 1];
         $xml    = '<value><struct>'
-             . '<member><name>foo</name><value><int>0</int></value></member>'
-             . '<member><value><string>foo</string></value></member>'
-             . '<member><name>bar</name><value><int>1</int></value></member>'
-             . '</struct></value>';
+            . '<member><name>foo</name><value><int>0</int></value></member>'
+            . '<member><value><string>foo</string></value></member>'
+            . '<member><name>bar</name><value><int>1</int></value></member>'
+            . '</struct></value>';
 
         $val = AbstractValue::getXmlRpcValue(
             $xml,
@@ -592,7 +609,7 @@ final class ValueTest extends TestCase
         AbstractValue::setGenerator($generator);
         $native = ['&nbsp;' => 0];
         $xml    = '<value><struct><member><name>&amp;nbsp;</name><value><int>0</int>'
-             . '</value></member></struct></value>';
+            . '</value></member></struct></value>';
         $val    = AbstractValue::getXmlRpcValue($xml, AbstractValue::XML_STRING);
         $this->assertXmlRpcType('struct', $val);
         $this->assertSame($native, $val->getValue());
@@ -606,7 +623,7 @@ final class ValueTest extends TestCase
         AbstractValue::setGenerator($generator);
         $native = ['foo' => ''];
         $xml    = '<value><struct><member><name>foo</name>'
-             . '<value><string/></value></member></struct></value>';
+            . '<value><string/></value></member></struct></value>';
 
         $val = AbstractValue::getXmlRpcValue(
             $xml,
